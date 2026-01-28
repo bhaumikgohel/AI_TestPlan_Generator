@@ -32,7 +32,7 @@ graph TD
     E --> F[Select Test Strategy Template]
     F --> G[Click 'Generate Professional Test Plan']
     
-    subgraph AI Engine (Ollama)
+    subgraph AIEngine ["AI Engine (Ollama)"]
     G --> H[Prompt Engineering & Grounding]
     H --> I[Llama 3.2 Reasoning]
     I --> J[Markdown Plan Generation]
@@ -46,7 +46,7 @@ graph TD
     M -- "📋 Jira" --> O[Copy Jira Markup]
     M -- "🖨️ PDF" --> P[Print to PDF]
     
-    style AI Engine fill:#f9f,stroke:#333,stroke-width:2px
+    style AIEngine fill:#f9f,stroke:#333,stroke-width:2px
 ```
 
 ---
