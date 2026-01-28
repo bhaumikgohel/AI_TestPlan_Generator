@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Ollama Handshake Test</title>
+</head>
+
+<body style="background: #0f172a; color: #fff; font-family: sans-serif; padding: 2rem;">
+    <h1>⚡ Phase 2: Handshake Verification</h1>
+    <div id="status" style="padding: 1rem; border-radius: 8px; background: #1e293b;">
+        Connecting to Ollama (localhost:11434)...
+    </div>
+    <script>
+        async function testLink() {
+            const statusDiv = document.getElementById('status');
+            try {
+                const response = await fetch('http://localhost:11434/api/tags');
+                if (response.ok) {
+                    const data = await response.json();
+                    statusDiv.style.color = '#4ade80';
+                    statusDiv.innerHTML = '✅ Link Successful!<br><b>Models found:</b> ' +
+                        data.models.map(m => m.name).join(', ');
+                } else {
+                    throw new Error('Ollama responded with status ' + response.status);
+                }
+            } catch (err) {
+                statusDiv.style.color = '#f87171';
+                statusDiv.innerHTML = '❌ Link Failed!<br><b>Error:</b> ' + err.message +
+                    '<br><br><i>Reminder: Run Ollama with OLLAMA_ORIGINS="*"</i>';
+            }
+        }
+        testLink();
+    </script>
+</body>
+
+</html>

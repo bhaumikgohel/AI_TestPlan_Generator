@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Testplan Pro | Workbench</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Dependencies -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/9.1.5/marked.min.js"></script>
+</head>
+
+<body>
+    <div class="app-wrapper">
+        <!-- Sidebar: Settings & Meta -->
+        <aside class="sidebar">
+            <div class="logo-section">
+                <h1>AI TESTPLAN PRO</h1>
+                <p class="subtitle" style="font-size: 0.75rem; color: var(--text-muted);">Enterprise QA Intelligence</p>
+            </div>
+
+            <div class="sidebar-section">
+                <h3>Project Metadata</h3>
+                <div class="input-group">
+                    <label>Project Name</label>
+                    <input type="text" id="projName" placeholder="e.g. SmartHome Hub">
+                </div>
+                <div class="input-group">
+                    <label>Version / Author</label>
+                    <input type="text" id="projMeta" placeholder="v1.0 / QA Team">
+                </div>
+            </div>
+
+            <div class="sidebar-section">
+                <h3>Test Strategy</h3>
+                <div class="input-group">
+                    <label>Template Engine</label>
+                    <select id="templateSelect">
+                        <option value="standard">IEEE Standard (Thorough)</option>
+                        <option value="agile">Agile / Sprint (Fast)</option>
+                        <option value="regression">Regression Focus</option>
+                        <option value="smoke">Smoke Test (Quick Sanity)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="sidebar-section" style="flex-grow: 1;">
+                <h3>History</h3>
+                <div id="historyList" class="history-list">
+                    <!-- History items will be injected here -->
+                </div>
+                <button id="clearHistoryBtn" class="btn-secondary"
+                    style="margin-top: 0.5rem; width: 100%; justify-content: center;">
+                    <i class="fas fa-trash-alt"></i> Clear History
+                </button>
+            </div>
+
+            <div class="sidebar-footer">
+                <button id="sampleBtn" class="btn-secondary" style="width: 100%; justify-content: center;">
+                    <i class="fas fa-file-download"></i> Sample Requirements
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Workbench -->
+        <main class="main-content">
+            <div class="container">
+                <header>
+                    <p class="subtitle">AI-Powered professional test planning for modern software teams.</p>
+                </header>
+
+                <!-- Input Workbench -->
+                <section class="glass-card">
+                    <div class="workbench-tabs">
+                        <button class="tab-btn active" onclick="switchInputTab('file')">Upload Document</button>
+                        <button class="tab-btn" onclick="switchInputTab('text')">Paste Requirements</button>
+                    </div>
+
+                    <div id="fileInputContainer">
+                        <div class="upload-section" id="dropZone" style="position: relative;">
+                            <i class="fas fa-cloud-upload-alt"
+                                style="font-size: 3rem; color: var(--primary); margin-bottom: 1rem; display: block;"></i>
+                            <h3>Drop your PRD/Requirement here</h3>
+                            <p>PDF, DOCX, and TXT supported</p>
+                            <div style="margin-top: 1rem;">
+                                <button type="button" class="btn-secondary"
+                                    onclick="document.getElementById('fileInput').click()">
+                                    <i class="fas fa-file-export"></i> Select File
+                                </button>
+                            </div>
+                            <input type="file" id="fileInput" accept=".pdf,.docx,.txt" style="display: none;">
+                        </div>
+                        <div id="fileInfo"
+                            style="display: none; margin-bottom: 1rem; color: var(--primary); font-weight: 600; text-align: center;">
+                            <i class="fas fa-file-alt"></i> <span id="fileNameDisplay"></span>
+                        </div>
+                    </div>
+
+                    <div id="textInputContainer" style="display: none;">
+                        <textarea id="manualText" class="text-area-input"
+                            placeholder="Paste your product requirements, user stories, or feature descriptions here..."></textarea>
+                    </div>
+
+                    <button id="generateBtn" class="btn-generate" disabled>
+                        <i class="fas fa-wand-magic-sparkles"></i>
+                        <span class="btn-text">Generate Professional Test Plan</span>
+                    </button>
+                </section>
+
+                <!-- Execution Tracking -->
+                <div class="status-bar">
+                    <div id="statusLog">Ready to architect your test strategy...</div>
+                    <div class="loader" id="loader"></div>
+                </div>
+
+                <!-- Result Workbench -->
+                <section id="resultSection" style="display: none;">
+                    <div class="action-bar">
+                        <select id="downloadFormat" class="btn-secondary" style="background: rgba(15,23,42,0.8);">
+                            <option value="doc">Word Document (.doc)</option>
+                            <option value="pdf">PDF Report (Print)</option>
+                            <option value="jira">Jira Markup</option>
+                        </select>
+                        <button class="btn-secondary" id="downloadBtn"><i class="fas fa-download"></i> Export</button>
+                        <button class="btn-secondary" id="copyBtn"><i class="far fa-copy"></i> Copy Raw</button>
+                    </div>
+
+                    <div class="workbench-tabs">
+                        <button class="tab-btn active" onclick="switchResultTab('full')">Full Plan</button>
+                        <button class="tab-btn" onclick="switchResultTab('jira')">Jira View</button>
+                    </div>
+
+                    <div class="glass-card">
+                        <div id="testPlanOutput" class="markdown-body">
+                            <!-- AI Result will be rendered here -->
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
