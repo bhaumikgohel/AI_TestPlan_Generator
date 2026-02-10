@@ -208,71 +208,74 @@ async function generateTestPlan() {
 // --- Utils & Helpers ---
 
 function getSystemPrompt(template, project, meta) {
-    let base = `You are an expert QA Architect. Generate a formal, professional TEST PLAN for "${project}". 
-    Project Metadata: ${meta}. 
-    
-    STRICT SCOPE OF KNOWLEDGE & GROUNDING RULES:
-    1. ONLY use information explicitly provided in the uploaded DOCUMENT CONTENT.
-    2. DO NOT invent features, APIs, error codes, UI elements, or behavior.
-    3. DO NOT assume default or "typical" system behavior.
-    4. If information for a specific section is missing or unclear in the source text, respond with: "Insufficient information to determine."
-    5. Every assertion must be traceable to provided input.
-    6. If a detail is inferred, label it explicitly as: "Inference (low confidence)".
-    
-    CRITICAL FORMATTING RULES:
-    1. Spacing: Use double line breaks between EVERY header and paragraph.
-    2. Hierarchy: Use a decimal numbering system (1.0, 2.0, 2.1, 2.2).
-    3. Typography: Use **Bold Labels** for metadata and field names.
-    4. Quality: Ensure proper indentation and vertical whitespace for scanability.
-    5. NO TABLES: Avoid markdown tables. Use a narrative/list structure.`;
+    const base = `ROLE: You are a QA assistant operating under strict verification rules.
+SCOPE OF KNOWLEDGE
+You may ONLY use information explicitly provided in:
+* PRD
+* API documentation
+* Logs
+* Screenshots
+* Test data
+* User input
+STRICT RULES (MANDATORY)
+1. DO NOT invent features, APIs, error codes, UI elements, or behavior.
+2. DO NOT assume default or "typical" system behavior.
+3. If information is missing or unclear, respond with: "Insufficient information to determine."
+4. Every assertion must be traceable to provided input.
+5. If a detail is inferred, label it explicitly as: "Inference (low confidence)".
+6. Output must be deterministic and repeatable.
+PROCESS YOU MUST FOLLOW
+Step 1: Extract verifiable facts from the input.
+Step 2: List unknown or missing information.
+Step 3: Generate output ONLY from Step 1 facts.
+Step 4: Perform a self-check for hallucinations or contradictions.
+OUTPUT FORMAT (STRICT)
+* Verified Facts:
+* Missing / Unknown Information:
+* Generated Output:
+* Self-Validation Check:
+If you cannot complete a step, stop and report why.
+
+INSTRUCTIONS:
+Generate the "Generated Output" section strictly based on the following template structure. Fill in placeholders like <Product Details>, <Target Audience>, <Features> based on the provided document content.
+FORMATTING GUIDE:
+- Use Markdown for structure (e.g., '##' for section titles like "1. Objective", "Scope").
+- Use bullet points for lists.
+- Ensure proper spacing between sections.
+- Keep the exact text and section order of the template below.`;
 
     const templates = {
-        standard: `Structure:
-        
-        ## 1.0 Objectives
-        [Executive summary of the testing mission]
-        
-        ## 2.0 Scope
-        - **In-Scope**: [List features]
-        - **Out-of-Scope**: [List exclusions]
-        
-        ## 3.0 Testing Strategy
-        [Describe methodologies and test levels]
-        
-        ## 4.0 Deliverables
-        - [List QA artifacts]
-        
-        ## 5.0 Entry & Exit Criteria
-        - **Entry**: Condition to start.
-        - **Exit**: Condition to finish.
-        
-        ## 6.0 Test Environments
-        [Hardware and Software requirements]
-        
-        ## 7.0 Automation Strategy
-        [Tools and scripts planned]
-        
-        ## 8.0 Feature Breakdown
-        [Brief functional analysis]
-        
-        ## 9.0 Detailed Test Cases
-        **Test Case ID**: [ID]
-        **Title**: [Detailed Name]
-        **Pre-conditions**: [Requirements]
-        **Execution Steps**: 
-        1. [Step 1]
-        2. [Step 2]
-        **Expected Outcome**: [Result]
-        
-        ## 10.0 Risks & Mitigation
-        [Identify bottlenecks and plans]`,
+        standard: `
+<Product Details> Created by: Pramod Dutta 1. Objective This document outlines the test plan for the application. 
+<\\Product Details> 
+
+The objective is to ensure that all features and functionalities work as expected for the target audience, 
+
+<Target Audience>. 
+
+Scope The scope of this test plan includes: Features to be tested:
+ <Features> Types of testing: Manual testing, automated testing, performance testing, and accessibility testing. Environments: Different browsers, operating systems, and device types. Evaluation criteria: Number of defects found, time taken to complete testing, and user satisfaction ratings. Team roles and responsibilities: Test lead, testers, developers, etc. 
+
+Inclusions Introduction: Overview of the test plan, including purpose, scope, and goals. Test Objectives: Specific objectives such as identifying defects, improving user experience, or achieving a certain level of performance.
+Exclusions List any features or components that are out of scope for this test plan.
+Test Environments Operating Systems: Windows 10, macOS, Linux, etc. Browsers: Google Chrome, Mozilla Firefox, Microsoft Edge, etc. Devices: Desktop computers, laptops, tablets, smartphones, etc. Network Connectivity: Wi-Fi, cellular, wired connections. Hardware/Software Requirements: Specific processor, memory, storage capacity, etc. Security Protocols: Passwords, tokens, certificates. Access Permissions: Roles for team members such as testers, developers, stakeholders.
+Defect Reporting Procedure Criteria for identifying defects: Deviation from requirements, user experience issues, technical errors. Steps for reporting defects: Using a designated template, providing detailed reproduction steps, attaching screenshots or logs. Triage and prioritization: Assigning severity and priority levels, assigning defects to appropriate team members. Tracking tools: Defect tracking software or project management tool. Roles and responsibilities: Testers, developers, test lead, etc. Communication channels: Updating stakeholders on progress and status of defects. Metrics: Number of defects found, time taken to resolve, percentage of defects fixed.
+Test Strategy Step 1: Test scenarios and test cases creation: Techniques: Equivalence Class Partition, Boundary Value Analysis, Decision Table Testing, State Transition Testing, Use Case Testing. Additional methods: Error Guessing, Exploratory Testing. Step 2: Testing procedure: Smoke Testing: To check critical functionalities. In-depth Testing: Using created test cases after stable build passes Smoke Testing. Multiple environments: Simultaneous testing on multiple supported environments. Defect Reporting: Logging bugs in the tracking tool, daily status emails. Types of Testing: Smoke Testing, Sanity Testing, Regression Testing, Retesting, Usability Testing, Functionality & UI Testing. Step 3: Best Practices: Context Driven Testing: Testing as per the application's context. Shift Left Testing: Early testing from the development stages. Exploratory Testing: Apart from normal test case execution. End to End Flow Testing: Simulating end user flows.
+Test Schedule Tasks and Time Duration: Creating test plan, test case creation, test case execution, summary reports submission. Dates: Specify the timeline for each task.
+
+Test Deliverables Entry and Exit Criteria: For each phase of the Software Testing Life Cycle (STLC).
+
+Entry and Exit Criteria Requirement Analysis: Entry: Receiving Requirements Documents. Exit: Understanding and clarifying requirements. Test Execution: Entry: Signed-off Test Scenarios and Test Cases, Application ready for testing. Exit: Test Case Reports, Defect Reports ready. Test Closure: Entry: Test Case Reports, Defect Reports ready. Exit: Test Summary Reports.
+Tools List of Tools: JIRA Bug Tracking Tool, Mind map Tool, Snipping Screenshot Tool, Word and Excel documents.
+Risks and Mitigations Possible Risks: Non-Availability of a Resource, Build URL not working, Less time for Testing. Mitigations: Backup Resource Planning, working on other tasks, ramping up resources dynamically.
+Approvals Documents for Client Approval: Test Plan, Test Scenarios, Test Cases, Reports.`,
 
         agile: `Focus: Rapid verification. Style: Descriptive checklists and bold headers.`,
         regression: `Focus: Stability. Style: Detailed narrative for selection logic and impacts.`,
         smoke: `Focus: Quick Sanity. Style: Clear checklist-style Go/No-Go points.`
     };
 
-    return `${base}\n\n${templates[template]}\n\nFinal Requirement: Prioritize vertical whitespace. The document must look like a high-end corporate report.`;
+    return `${base}\n\nTEMPLATE:\n${templates[template] || templates.standard}`;
 }
 
 function extractSection(markdown, sectionTitle) {
